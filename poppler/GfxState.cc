@@ -41,6 +41,7 @@
 // Copyright (C) 2025, 2026 g10 Code GmbH, Author: Sune Stolborg Vuorela <sune@vuorela.dk>
 // Copyright (C) 2025 Trystan Mata <trystan.mata@tytanium.xyz>
 // Copyright (C) 2025 Arnav V <arnav0872@gmail.com>
+// Copyright (C) 2025 noaione <noaione@n4o.xyz>
 // Copyright (C) 2026 Adam Sampson <ats@offog.org>
 // Copyright (C) 2026 Stefan Brüns <stefan.bruens@rwth-aachen.de>
 //
@@ -53,6 +54,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <mutex>
 #include <cstddef>
 #include <cmath>
 #include <cstring>
@@ -396,15 +398,10 @@ static void CMSError(cmsContext /*contextId*/, cmsUInt32Number /*ecode*/, const 
     error(errSyntaxWarning, -1, "{0:s}", text);
 }
 
-class CMSErrorHandlerInstaller
-{
-public:
-    explicit CMSErrorHandlerInstaller() { cmsSetLogErrorHandler(CMSError); }
-};
-
 static void setCMSErrorHandler()
 {
-    static CMSErrorHandlerInstaller errhandler;
+    static std::once_flag flag;
+    std::call_once(flag, []() { cmsSetLogErrorHandler(CMSError); });
 }
 
 unsigned int getCMSColorSpaceType(cmsColorSpaceSignature cs)
