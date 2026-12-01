@@ -36,6 +36,8 @@
 #include "XRef.h"
 #include "goo/gmem.h"
 
+Object::Object(std::unique_ptr<Array> arrayA) : type { objArray }, data { std::shared_ptr<Array>(std::move(arrayA)) } { }
+
 static_assert(std::numeric_limits<int>::digits == std::numeric_limits<std::int32_t>::digits, "64-bit intermediates are used to detect overflow and underflow in 32-bit int arithmetic");
 
 //------------------------------------------------------------------------
